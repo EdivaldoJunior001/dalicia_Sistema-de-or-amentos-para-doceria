@@ -130,3 +130,8 @@ footer img { height: 70px; margin: 0 auto 6px; }
 .acao select{width:auto;flex:1;min-width:0}
 #partes:empty { display: none; }
 #partes { display: grid; gap: 8px; margin-top: 8px; }
+/* Se o contador e o botão não couberem juntos, o botão desce em vez de sair do quadro */
+.acao { flex-wrap: wrap; }
+.acao .botao { flex: 1 0 auto; }
+.acao .contador { flex: 1 0 auto; justify-content: space-between; }
+.acao select { flex: 1 1 140px; }

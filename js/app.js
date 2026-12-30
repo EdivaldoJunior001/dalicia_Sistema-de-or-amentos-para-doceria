@@ -263,6 +263,7 @@ function mensagem(p) {
     `Nome: ${c.nome}`, `Contato: ${c.telefone}`, `Data: ${c.data}`,
     c.entrega ? `Entrega em: ${c.endereco}` : "Vou retirar",
     c.obs ? `Obs.: ${c.obs}` : "",
+    p.pdf ? `PDF do orçamento: ${p.pdf}` : "",
   ].filter((l) => l !== null).join("\n").trim();
 }
 
@@ -288,33 +289,66 @@ function mensagemParte(p, itensDaParte) {
     `Nome: ${c.nome}`, `Contato: ${c.telefone}`, `Data: ${c.data}`,
     c.entrega ? `Entrega em: ${c.endereco}` : "Vou retirar",
     c.obs ? `Obs.: ${c.obs}` : "",
+    p.pdf ? `PDF do orçamento: ${p.pdf}` : "",
   ].join("\n").trim();
 }
 
-// Baixar o orçamento já leva o cliente ao WhatsApp
-$("#baixar").addEventListener("click", () => {
+// Guarda o PDF para a doceria abrir pelo link. Sem internet, segue sem o link.
+async function guardarPdf(doc) {
+  const nome = `${crypto.randomUUID()}.pdf`;
+  try {
+    await Banco.enviarPdf(nome, doc.output("blob"));
+    return Banco.urlPdf(nome);
+  } catch {
+    return "";
+  }
+}
+
+// Se o navegador bloquear a janela nova, abre na mesma aba
+function abrirZap(endereco) {
+  const janela = window.open(endereco, "_blank");
+  if (janela) janela.opener = null;
+  else location.href = endereco;
+}
+
+const botaoZap = (endereco, texto) => `<a class="botao" target="_blank" rel="noopener" href="${esc(endereco)}">${esc(texto)}</a>`;
+
+// Um botão só: sem itens, abre a conversa; com itens, gera o PDF e envia o resumo com o link
+$("#enviar").addEventListener("click", async () => {
+  if (!itens.length) {
+    abrirZap(linkZap(CONFIG.whatsapp, "Olá! Vim pelo site e gostaria de falar com você."));
+    return;
+  }
   const pedido = montarPedido();
   if (!pedido) return;
+  const botao = $("#enviar");
+  botao.disabled = true;
+  botao.textContent = "Preparando...";
+  $("#partes").innerHTML = "";
+
+  if (window.jspdf) {
+    const doc = gerarPdf(pedido);
+    doc.save(`orcamento-dalicia-${pedido.numero}.pdf`);
+    pedido.pdf = await guardarPdf(doc);
+  } else {
+    $("#erro").textContent = "Não foi possível gerar o PDF. Verifique a internet e recarregue a página.";
+  }
   registrar(pedido);
-  if (window.jspdf) gerarPdf(pedido).save(`orcamento-dalicia-${pedido.numero}.pdf`);
-  else $("#erro").textContent = "Não foi possível gerar o PDF. Verifique a internet e recarregue a página.";
+  botao.disabled = false;
+  botao.textContent = "Fale comigo no WhatsApp";
 
   const numeros = [...new Set(pedido.itens.map((i) => i.whatsapp))];
-  $("#partes").innerHTML = "";
   if (numeros.length === 1) {
-    window.open(linkZap(numeros[0], mensagem(pedido)), "_blank", "noopener");
+    abrirZap(linkZap(numeros[0], mensagem(pedido)));
     return;
   }
   // Itens de números diferentes: um botão para cada conversa
   $("#partes").innerHTML = "<p><strong>Falta enviar:</strong> seu pedido é atendido por mais de um número. Toque em cada botão.</p>" +
     numeros.map((n) => {
       const parte = pedido.itens.filter((i) => i.whatsapp === n);
-      return `<a class="botao" target="_blank" rel="noopener" href="${esc(linkZap(n, mensagemParte(pedido, parte)))}">Enviar: ${esc(parte.map((i) => i.nome).join(", "))}</a>`;
+      return botaoZap(linkZap(n, mensagemParte(pedido, parte)), `Enviar: ${parte.map((i) => i.nome).join(", ")}`);
     }).join("");
 });
-
-$("#enviar").addEventListener("click", () =>
-  window.open(linkZap(CONFIG.whatsapp, "Olá! Vim pelo site e gostaria de falar com você."), "_blank", "noopener"));
 
 document.querySelectorAll("[data-arte]").forEach((el) => { el.innerHTML = desenho(el.dataset.arte); });
 $("#aviso-exemplo").hidden = !CONFIG.exemplo;

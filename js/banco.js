@@ -46,7 +46,18 @@ const Banco = (() => {
     return sessao?.token;
   }
 
+  const urlPdf = (nome) => `${URL_BANCO}/storage/v1/object/public/orcamentos/${nome}`;
+
+  async function enviarPdf(nome, arquivo) {
+    const resposta = await fetch(`${URL_BANCO}/storage/v1/object/orcamentos/${nome}`, {
+      method: "POST", headers: { apikey: CHAVE_PUBLICA, "Content-Type": "application/pdf" },
+      body: arquivo, signal: AbortSignal.timeout(12000),
+    });
+    if (!resposta.ok) throw new Error(await resposta.text());
+  }
+
   return {
+    urlPdf, enviarPdf,
     // como visitante: o que qualquer cliente pode fazer
     publico: (caminho, opcoes) => chamar(caminho, opcoes),
     // como dona: exige login
