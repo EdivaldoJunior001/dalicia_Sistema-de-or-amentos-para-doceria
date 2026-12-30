@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>D'Alicia Cozinha Criativa | Monte seu orçamento</title>
+  <link rel="icon" href="img/logo-icone.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <div id="aviso-exemplo" class="aviso" hidden>Protótipo: produtos e preços são apenas exemplos.</div>
+
+  <header class="topo">
+    <a href="#inicio" class="marca"><img src="img/logo.png" alt="D'Alicia Cozinha Criativa"></a>
+    <nav>
+      <a href="#cardapio">Cardápio</a>
+      <a href="#cursos" id="link-cursos">Cursos</a>
+      <a href="#orcamento">Meu orçamento</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="capa" id="inicio">
+      <div>
+        <p class="sobretitulo">Encomendas para festas e para o dia a dia</p>
+        <h1>Sua festa<br>começa <em>aqui</em></h1>
+        <p class="chamada">Escolha os itens, veja o valor na hora e baixe seu orçamento em PDF.</p>
+        <a class="botao" href="#cardapio">Montar orçamento</a>
+      </div>
+      <!-- Foto provisória (Unsplash, Summer Time). Trocar por uma foto real: img/capa.jpg -->
+      <div class="arco"><img src="https://images.unsplash.com/photo-1650419424455-d0513aaf0dd6?auto=format&fit=crop&q=75&w=800&h=960" alt="Bolo em camadas com chantilly e frutas vermelhas"></div>
+    </section>
+
+    <ol class="passos">
+      <li><strong>1. Escolha</strong><span>Itens, sabores e quantidades</span></li>
+      <li><strong>2. Informe</strong><span>Seus dados e a data</span></li>
+      <li><strong>3. Envie</strong><span>PDF pronto e WhatsApp</span></li>
+    </ol>
+
+    <div class="area">
+      <section id="cardapio" aria-labelledby="titulo-cardapio">
+        <h2 id="titulo-cardapio">Nosso <em>cardápio</em></h2>
+        <div class="filtros" id="filtros"></div>
+        <div class="grade" id="grade"></div>
+      </section>
+
+      <aside id="orcamento" aria-labelledby="titulo-orcamento">
+        <h2 id="titulo-orcamento">Seu <em>orçamento</em></h2>
+        <ul id="itens"></ul>
+        <p id="vazio">Nenhum item ainda. Escolha no cardápio.</p>
+
+        <form id="dados" novalidate>
+          <label>Seu nome
+            <input name="nome" autocomplete="name" required maxlength="60">
+          </label>
+          <label>WhatsApp com DDD
+            <input name="telefone" type="tel" autocomplete="tel" required maxlength="20">
+          </label>
+          <label>Data da encomenda
+            <input name="data" type="date" required>
+            <small id="dica-data"></small>
+          </label>
+          <fieldset>
+            <legend>Como vai receber?</legend>
+            <label class="radio"><input type="radio" name="modo" value="retirada" checked> Vou retirar</label>
+            <label class="radio"><input type="radio" name="modo" value="entrega"> Entrega (valor a combinar)</label>
+          </fieldset>
+          <label id="campo-endereco" hidden>Endereço de entrega
+            <input name="endereco" autocomplete="street-address" maxlength="120">
+          </label>
+          <label>Cupom de desconto
+            <input name="cupom" maxlength="20" autocomplete="off" autocapitalize="characters">
+            <small id="aviso-cupom" role="status"></small>
+          </label>
+          <label>Observações
+            <textarea name="obs" rows="3" maxlength="400" placeholder="Tema da festa, alergias, ideia do bolo..."></textarea>
+          </label>
+        </form>
+
+        <dl class="totais">
+          <div><dt>Itens</dt><dd id="subtotal"></dd></div>
+          <div id="linha-desconto" hidden><dt>Desconto</dt><dd id="desconto"></dd></div>
+          <div id="linha-entrega"><dt>Entrega</dt><dd>A combinar</dd></div>
+          <div class="total"><dt>Total</dt><dd id="total"></dd></div>
+        </dl>
+        <p id="nota-consulta" class="nota" hidden>Itens sob consulta não entram no total.</p>
+        <div class="pagamento"><strong>Formas de pagamento</strong><ul id="pagamento"></ul><p class="nota" id="dica-sinal"></p></div>
+        <p id="erro" class="erro" role="alert"></p>
+
+        <button type="button" class="botao" id="baixar">Baixar orçamento</button>
+        <button type="button" class="botao claro" id="enviar">Fale comigo no WhatsApp</button>
+        <div id="partes" role="status"></div>
+        <p class="nota">Ao baixar, o WhatsApp abre com o resumo escrito: é só tocar em enviar. Se quiser mandar o PDF, anexe o arquivo baixado.</p>
+        <p class="nota">Ao baixar o orçamento, os dados deste orçamento (nome, telefone e pedido) ficam guardados pela doceria para o atendimento.</p>
+      </aside>
+    </div>
+
+    <section id="cursos" aria-labelledby="titulo-cursos">
+      <h2 id="titulo-cursos">Nossos <em>cursos</em></h2>
+      <div id="lista-cursos"></div>
+    </section>
+  </main>
+
+  <footer><img src="img/logo-icone.png" alt=""><p>D'Alicia Cozinha Criativa</p><p class="credito">Foto ilustrativa: Summer Time / Unsplash</p></footer>
+
+  <a href="#orcamento" class="barra" id="barra" hidden></a>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="js/produtos.js"></script>
+  <script src="js/banco.js"></script>
+  <script src="js/dados.js"></script>
+  <script src="js/artes.js"></script>
+  <script src="js/logo.js"></script>
+  <script src="js/pdf.js"></script>
+  <script src="js/iniciar.js"></script>
+</body>
+</html>

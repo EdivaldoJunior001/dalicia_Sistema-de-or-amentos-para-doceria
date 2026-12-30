@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>D'Alicia | Cadastro</title>
+  <link rel="icon" href="img/logo-icone.png">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilo.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <header class="topo">
+    <a href="index.html" class="marca"><img src="img/logo.png" alt="D'Alicia Cozinha Criativa"></a>
+    <nav>
+      <a href="index.html">Ver o site</a>
+      <button type="button" class="botao claro" id="sair" hidden>Sair</button>
+    </nav>
+  </header>
+
+  <form id="login" class="caixa" novalidate>
+    <h2>Entrar</h2>
+    <label>E-mail<input name="email" type="email" autocomplete="username" required></label>
+    <label>Senha<input name="senha" type="password" autocomplete="current-password" required></label>
+    <p class="erro" id="erro-login" role="alert"></p>
+    <button class="botao">Entrar</button>
+  </form>
+
+  <nav class="abas" hidden aria-label="Telas do cadastro">
+    <a href="#cadastro">Cadastro</a>
+    <a href="#orcamentos">Orçamentos</a>
+  </nav>
+
+  <p id="estado" role="status"></p>
+
+  <main class="cadastro" hidden>
+    <div class="caixa" id="pedidos">
+      <h2>Orçamentos <em>recebidos</em></h2>
+      <button type="button" class="botao claro" id="atualizar-pedidos">Atualizar lista</button>
+      <ul id="lista-pedidos" class="lista"></ul>
+    </div>
+
+    <section>
+      <h2>Produtos e <em>serviços</em></h2>
+      <button type="button" class="botao" id="novo">+ Cadastrar novo</button>
+      <ul id="lista"></ul>
+    </section>
+
+    <form id="produto" class="caixa" novalidate>
+      <h2 id="titulo-form">Novo cadastro</h2>
+      <label>Nome<input name="nome" maxlength="60" required></label>
+      <label>Categoria
+        <input name="categoria" list="categorias" maxlength="30" placeholder="Ex.: Bolos, Docinhos, Serviços" required>
+        <datalist id="categorias"></datalist>
+      </label>
+      <label>Descrição<textarea name="desc" rows="2" maxlength="160"></textarea></label>
+      <div class="bloco">
+        <h3>Preço</h3>
+        <div class="dupla" id="campos-preco">
+          <label>Valor (R$)<input name="preco" inputmode="decimal" placeholder="0,00"></label>
+          <label>Esse valor é
+            <select name="forma">
+              <option value="unidade">por unidade</option>
+              <option value="cento">o cento</option>
+              <option value="quilo">o quilo</option>
+              <option value="hora">por hora</option>
+              <option value="servico">pelo serviço todo</option>
+            </select>
+          </label>
+        </div>
+        <label class="radio"><input type="checkbox" name="sobConsulta"> Não mostrar preço (sob consulta)</label>
+      </div>
+
+      <div class="bloco">
+        <h3>Como o cliente escolhe a quantidade?</h3>
+        <label class="radio"><input type="radio" name="tipoQtd" value="livre" checked> Ele aumenta e diminui (1, 2, 3...)</label>
+        <label class="radio"><input type="radio" name="tipoQtd" value="fixa"> Só tamanhos prontos (25, 75, 100...)</label>
+        <div class="dupla" id="qtd-livre">
+          <label>Começa em<input name="min" inputmode="decimal" value="1"></label>
+          <label>Aumenta de<input name="passo" inputmode="decimal" value="1"></label>
+        </div>
+        <div id="qtd-fixa" hidden>
+          <label>Tamanhos, separados por vírgula<input name="quantidades" placeholder="25, 75, 100"></label>
+        </div>
+      </div>
+
+      <div class="bloco">
+        <h3>Sabores ou recheios <small>(se tiver)</small></h3>
+        <label>Título da escolha<input name="rotuloOpcao" maxlength="30" placeholder="Ex.: Sabor ou Recheio"></label>
+        <div id="opcoes"></div>
+        <button type="button" class="botao claro" id="nova-opcao">+ Adicionar sabor</button>
+      </div>
+
+      <label>WhatsApp deste produto<input name="whatsapp" type="tel" placeholder="vazio = número principal">
+        <small>Preencha só se os pedidos dele vão para outro número.</small>
+      </label>
+      <label>Foto<input name="foto" type="file" accept="image/*"></label>
+      <div id="previa" hidden><img alt="Foto do item"><button type="button" class="remover" id="tirar-foto">tirar foto</button></div>
+      <label class="radio"><input type="checkbox" name="oculto"> Esconder do site (sem apagar)</label>
+      <p class="erro" id="erro" role="alert"></p>
+      <button class="botao">Salvar</button>
+    </form>
+
+    <div class="quadros">
+    <form id="curso" class="caixa" novalidate>
+      <h2>Cursos</h2>
+      <ul id="lista-cursos" class="lista"></ul>
+      <label>Nome do curso<input name="nome" maxlength="80"></label>
+      <label>Descrição<textarea name="desc" rows="2" maxlength="220"></textarea></label>
+      <div class="dupla">
+        <label>Valor (R$)<input name="preco" inputmode="decimal" placeholder="vazio = sob consulta"></label>
+        <label>Aviso sem data marcada<input name="quando" maxlength="60" placeholder="Ex.: Próxima turma em março"></label>
+      </div>
+      <fieldset class="calendario">
+        <legend>Datas das turmas</legend>
+        <div class="mes">
+          <button type="button" id="mes-anterior" aria-label="Mês anterior">‹</button>
+          <strong id="mes" aria-live="polite"></strong>
+          <button type="button" id="mes-seguinte" aria-label="Próximo mês">›</button>
+        </div>
+        <div class="dias" id="dias"></div>
+        <p class="nota" id="datas-marcadas"></p>
+        <p class="nota">Toque nos dias para marcar ou desmarcar e depois em Salvar curso.</p>
+      </fieldset>
+      <label>WhatsApp deste curso<input name="whatsapp" type="tel" placeholder="vazio = número principal"></label>
+      <label class="radio"><input type="checkbox" name="oculto"> Esconder do site</label>
+      <p class="erro" id="erro-curso" role="alert"></p>
+      <button class="botao">Salvar curso</button>
+      <button type="button" class="botao claro" id="novo-curso">Limpar para cadastrar outro</button>
+    </form>
+
+    <form id="cupom" class="caixa" novalidate>
+      <h2>Cupons de <em>desconto</em></h2>
+      <ul id="lista-cupons" class="lista"></ul>
+      <label>Código<input name="codigo" maxlength="20" autocapitalize="characters" autocomplete="off" placeholder="Ex.: FESTA10"></label>
+      <div class="dupla">
+        <label>Tipo
+          <select name="tipo">
+            <option value="percentual">Porcentagem (%)</option>
+            <option value="valor">Valor fixo (R$)</option>
+          </select>
+        </label>
+        <label>Desconto<input name="desconto" inputmode="decimal" placeholder="Ex.: 10"></label>
+      </div>
+      <label>Vale até<input name="validade" type="date"></label>
+      <label class="radio"><input type="checkbox" name="oculto"> Desativar (sem apagar)</label>
+      <p class="erro" id="erro-cupom" role="alert"></p>
+      <button class="botao">Salvar cupom</button>
+      <button type="button" class="botao claro" id="novo-cupom">Limpar para cadastrar outro</button>
+    </form>
+
+    <form id="regras" class="caixa" novalidate>
+      <h2>Regras do <em>negócio</em></h2>
+      <label>WhatsApp principal (recebe os pedidos)<input name="whatsapp" type="tel" placeholder="DDD + número"></label>
+      <div class="dupla">
+        <label>Antecedência (dias)<input name="antecedenciaDias" type="number" min="0"></label>
+        <label>Validade do orçamento (dias)<input name="validadeDias" type="number" min="1"></label>
+        <label>Sinal (%)<input name="sinalPercentual" type="number" min="0" max="100"></label>
+      </div>
+      <label>Formas de pagamento (uma por linha)<textarea name="pagamento" rows="4"></textarea></label>
+      <label class="radio"><input type="checkbox" name="exemplo"> Os preços ainda são de exemplo</label>
+      <button class="botao">Salvar regras</button>
+      <p class="nota" id="aviso-regras" role="status"></p>
+    </form>
+
+    <div class="caixa">
+      <h2>Cópia de <em>segurança</em></h2>
+      <p class="nota">Baixe uma cópia depois de cadastrar. Ela serve para restaurar ou levar para outro computador.</p>
+      <button type="button" class="botao claro" id="exportar">Baixar cópia</button>
+      <label>Restaurar de um arquivo<input type="file" id="importar" accept=".json,application/json"></label>
+      <p class="nota" id="aviso-copia" role="status"></p>
+    </div>
+    </div>
+  </main>
+
+  <script src="js/produtos.js"></script>
+  <script src="js/banco.js"></script>
+  <script src="js/dados.js"></script>
+  <script src="js/entrar.js"></script>
+</body>
+</html>
